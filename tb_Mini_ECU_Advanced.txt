@@ -1,0 +1,75 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity tb_Mini_ECU_Advanced is
+end tb_Mini_ECU_Advanced;
+
+architecture sim of tb_Mini_ECU_Advanced is
+
+    -- Signals
+    signal clk      : STD_LOGIC := '0';
+    signal reset    : STD_LOGIC := '1';
+    signal temp     : INTEGER := 0;
+    signal fan_pwm  : STD_LOGIC;
+    signal alarm    : STD_LOGIC;
+
+begin
+
+    -- Instantiate the Unit Under Test (UUT)
+    uut: entity work.Mini_ECU_Advanced
+        port map (
+            clk     => clk,
+            reset   => reset,
+            temp    => temp,
+            fan_pwm => fan_pwm,
+            alarm   => alarm
+        );
+
+    --------------------------------------------------
+    -- Clock generation (20 ns period)
+    --------------------------------------------------
+    clk_process : process
+    begin
+        while true loop
+            clk <= '0';
+            wait for 10 ns;
+            clk <= '1';
+            wait for 10 ns;
+        end loop;
+    end process;
+
+    --------------------------------------------------
+    -- Stimulus process
+    --------------------------------------------------
+    stim_proc: process
+    begin
+        -- Reset active
+        reset <= '1';
+        wait for 20 ns;
+        reset <= '0';
+
+        -- IDLE
+        temp <= 10;
+        wait for 200 ns;
+
+        -- NORMAL
+        temp <= 30;
+        wait for 200 ns;
+
+        -- HOT
+        temp <= 70;
+        wait for 200 ns;
+
+        -- CRITICAL
+        temp <= 95;
+        wait for 200 ns;
+
+        -- رجوع من CRITICAL
+        temp <= 50;
+        wait for 200 ns;
+
+        wait;
+    end process;
+
+end sim;
